@@ -3,7 +3,7 @@
  * Kecepatan 100% Stabil. Cache tidak akan pernah expired!
  */
 
-const GAS_URL = "https://script.google.com/macros/s/AKfycbyZlw0-qKxpAZENsqQ8nP-BlJGvqfzhgm69Oh8GEmi1TtYcTzRoqUYXR3Lzc_zFBrmSSA/exec";
+const GAS_URL = "https://script.google.com/macros/s/AKfycbwSdvyt1DchQfrBzsGe1U-AnR_8YukyaQhDrASk90g2JEJwIX9pMxf2r4DaVA8LCUwEfA/exec";
 
 export default {
   async fetch(request, env, ctx) {
