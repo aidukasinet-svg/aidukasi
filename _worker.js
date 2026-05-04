@@ -36,8 +36,8 @@ export default {
           if (bodyJson.aff_id) cacheKey += `_aff_${bodyJson.aff_id}`;
 
           // CEK MEMORI KV
-          if(env.CLOUDLAYER_KV && !bodyJson.refresh) {
-            const cached = await env.CLOUDLAYER_KV.get(cacheKey);
+          if(env.AIDUKASI_KV && !bodyJson.refresh) {
+            const cached = await env.AIDUKASI_KV.get(cacheKey);
             if (cached) return new Response(cached, { headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' } });
           }
 
@@ -46,7 +46,7 @@ export default {
           const gasData = await gasRes.text();
 
           // 🔥 PERBAIKAN: SIMPAN KE KV SECARA ABADI (HILANGKAN WAKTU EXPIRED) 🔥
-          if(env.CLOUDLAYER_KV) ctx.waitUntil(env.CLOUDLAYER_KV.put(cacheKey, gasData));
+          if(env.AIDUKASI_KV) ctx.waitUntil(env.AIDUKASI_KV.put(cacheKey, gasData));
 
           return new Response(gasData, { headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' } });
         }
