@@ -21,7 +21,7 @@
                     link.href = data.site_favicon;
                 }
                 if(data.site_name) {
-                    document.title = document.title.replace(/Melimpah Digital/gi, data.site_name).replace(/Melimpah/gi, data.site_name).replace(/Aplikasi Kasir Modern/gi, data.site_name).replace(/cloudlayer/gi, data.site_name);
+                    document.title = document.title.replace(/Melimpah Digital/gi, data.site_name).replace(/Melimpah/gi, data.site_name).replace(/Aplikasi Kasir Modern/gi, data.site_name).replace(/AIdukasi/gi, data.site_name);
                 }
 
                 const updateDomElements = () => {
@@ -64,7 +64,7 @@
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>cloudlayer Admin V13.0 - CMS Edition</title>
+    <title>AIdukasi Admin V13.0 - CMS Edition</title>
     
     <script src="https://unpkg.com/lucide@latest" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer></script> 
@@ -581,7 +581,7 @@
                                 <select data-key="mail_provider" class="form-select" onchange="toggleEmailFields()"><option value="google">Google Mail (Bawaan / Gratis)</option><option value="mailketing">Mailketing API</option><option value="kirimemail">Kirim.Email REST API</option></select>
                                 <p style="font-size: 0.625rem; color: var(--slate-500); margin-top: 0.5rem;">* Google gratis tapi limit 100 email/hari.</p>
                             </div>
-                            <div class="form-group"><label class="form-label">Nama Pengirim</label><input type="text" data-key="mail_sender_name" class="form-input" placeholder="Sistem cloudlayer"></div>
+                            <div class="form-group"><label class="form-label">Nama Pengirim</label><input type="text" data-key="mail_sender_name" class="form-input" placeholder="Sistem AIdukasi"></div>
                             <div class="form-group"><label class="form-label">Email Pengirim</label><input type="email" data-key="mail_sender_email" class="form-input" placeholder="no-reply@domainanda.com"></div>
                             
                             <div id="email-api-box" class="form-group full hidden" style="border: 1px solid var(--slate-200); padding: 1.5rem; border-radius: 0.375rem; background: var(--slate-50); margin-top: 0.5rem;">
