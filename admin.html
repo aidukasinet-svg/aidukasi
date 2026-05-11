@@ -74,13 +74,13 @@
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
         :root {
-            --brand-blue: #00AAE7;
-            --brand-blue-hover: #0092c7;
+            --brand-blue: #10b981;
+            --brand-blue-hover: #059669;
             --brand-orange: #FF9800;
             --brand-red: #dc2626;
             --slate-50: #f8fafc; --slate-100: #f1f5f9; --slate-200: #e2e8f0; --slate-300: #cbd5e1; --slate-400: #94a3b8; --slate-500: #64748b; --slate-600: #475569; --slate-700: #334155; --slate-800: #1e293b; --slate-900: #0f172a;
             --rose-500: #f43f5e; --amber-500: #f59e0b;
-            --blue-50: #eff6ff; --blue-100: #dbeafe; --blue-600: #2563eb;
+            --blue-50: #ecfdf5; --blue-100: #d1fae5; --blue-600: #059669;
         }
 
         body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--slate-100); color: var(--slate-800); overflow: hidden; -webkit-font-smoothing: antialiased; }
@@ -302,7 +302,7 @@
 
         div:where(.swal2-container) { font-family: 'Plus Jakarta Sans', sans-serif; }
         
-        .btn-set-home { padding: 0.375rem; border-radius: 0.375rem; display: flex; align-items: center; justify-content: center; transition: all 0.2s; border: 1px solid var(--brand-blue-light); background: var(--brand-blue-light); color: var(--brand-blue); }
+        .btn-set-home { padding: 0.375rem; border-radius: 0.375rem; display: flex; align-items: center; justify-content: center; transition: all 0.2s; border: 1px solid var(--blue-100); background: var(--blue-50); color: var(--brand-blue); }
         .btn-set-home:hover { background: var(--brand-blue); color: white; border-color: var(--brand-blue); }
         .btn-set-home svg { width: 1rem; height: 1rem; }
     </style>
@@ -398,11 +398,35 @@
                         <h3 id="stat-orders" class="stat-value">0</h3>
                     </div>
                 </div>
+
+                <div class="action-bar" style="background: white; padding: 1rem; border-radius: 0.5rem; border: 1px solid var(--slate-200); margin-bottom: 1.5rem; display: flex; flex-wrap: wrap; gap: 1rem;">
+                    <div style="flex: 1; min-width: 200px;">
+                        <input type="text" id="search-order" class="form-input" placeholder="Cari Nama, Email, atau Invoice..." oninput="applyOrderFilters()">
+                    </div>
+                    <select id="filter-status" class="form-select" style="width: auto;" onchange="applyOrderFilters()">
+                        <option value="All">Semua Status</option>
+                        <option value="Lunas">Lunas</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Expired">Expired</option>
+                    </select>
+                    <select id="filter-product" class="form-select" style="width: auto;" onchange="applyOrderFilters()">
+                        <option value="All">Semua Produk</option>
+                        </select>
+                </div>
+
                 <div class="table-wrap custom-scroll">
                     <table class="table">
                         <thead><tr><th>Invoice</th><th>Customer</th><th>Produk</th><th>Status</th><th>Aksi</th></tr></thead>
                         <tbody id="list-orders"></tbody>
                     </table>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 0; font-size: 0.875rem;">
+                    <span id="order-page-info" style="color: var(--slate-500); font-weight: 600;">Menampilkan 0 data</span>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button onclick="prevOrderPage()" id="btn-prev-order" class="btn-outline" style="padding: 0.5rem 1rem;" disabled>Sebelumnya</button>
+                        <button onclick="nextOrderPage()" id="btn-next-order" class="btn-outline" style="padding: 0.5rem 1rem;" disabled>Selanjutnya</button>
+                    </div>
                 </div>
             </div>
 
@@ -743,6 +767,11 @@
     </div>
 
     <script>
+        let allOrdersData = [];
+        let filteredOrdersData = [];
+        let currentOrderPage = 1;
+        const ordersPerPage = 10;
+
         function showToast(message, type = 'success') {
             const container = document.getElementById('toast-container');
             if(!container) return alert(message);
@@ -885,6 +914,98 @@
             selectEl.innerHTML = html;
         }
 
+        function populateOrderProductFilter() {
+            const select = document.getElementById('filter-product');
+            let options = '<option value="All">Semua Produk</option>';
+            cachedProducts.forEach(p => { options += `<option value="${p[0]}">${p[1]}</option>`; });
+            select.innerHTML = options;
+        }
+
+        function applyOrderFilters() {
+            const query = document.getElementById('search-order').value.toLowerCase();
+            const statusFilter = document.getElementById('filter-status').value;
+            const productFilter = document.getElementById('filter-product').value;
+
+            filteredOrdersData = allOrdersData.filter(o => {
+                const inv = String(o[0]).toLowerCase();
+                const email = String(o[1]).toLowerCase();
+                const name = String(o[2]).toLowerCase();
+                const pId = String(o[4]);
+                const status = String(o[7]);
+
+                const matchQuery = inv.includes(query) || email.includes(query) || name.includes(query);
+                const matchStatus = statusFilter === 'All' || status === statusFilter;
+                const matchProduct = productFilter === 'All' || pId === productFilter;
+
+                return matchQuery && matchStatus && matchProduct;
+            });
+
+            currentOrderPage = 1; 
+            renderOrderTable();
+        }
+
+        function renderOrderTable() {
+            const tbody = document.getElementById('list-orders');
+            const totalOrders = filteredOrdersData.length;
+            
+            if (totalOrders === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding: 2rem; color: var(--slate-400); font-style: italic;">Tidak ada pesanan yang sesuai kriteria.</td></tr>`;
+                document.getElementById('order-page-info').innerText = "Menampilkan 0 data";
+                document.getElementById('btn-prev-order').disabled = true;
+                document.getElementById('btn-next-order').disabled = true;
+                return;
+            }
+
+            const totalPages = Math.ceil(totalOrders / ordersPerPage);
+            const startIdx = (currentOrderPage - 1) * ordersPerPage;
+            const endIdx = Math.min(startIdx + ordersPerPage, totalOrders);
+            const pageData = filteredOrdersData.slice(startIdx, endIdx);
+
+            tbody.innerHTML = pageData.map(o => {
+                const badgeClass = o[7] === 'Lunas' ? 'active' : (o[7] === 'Expired' ? 'inactive' : 'warning');
+                const btnAktifkan = o[7] === 'Pending' ? `<button onclick="setLunas('${o[0]}')" style="color: var(--brand-blue); font-weight: 900; text-transform: uppercase; font-size: 0.625rem; margin-bottom: 0.25rem;">Aktifkan</button>` : '';
+                const btnHapus = `<button onclick="deleteOrder('${o[0]}')" class="btn-icon rose" title="Hapus Pesanan" style="width: auto; padding: 0.25rem;"><i data-lucide="trash-2"></i></button>`;
+
+                return `<tr>
+                    <td class="td-mono">${o[0]}</td>
+                    <td class="td-bold">${o[2]} <span class="td-sub">${o[1]}</span></td>
+                    <td style="font-weight: 700; color: var(--slate-600); max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${o[5]}</td>
+                    <td><span class="badge ${badgeClass}">${o[7]}</span></td>
+                    <td><div style="display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem;">
+                        ${btnAktifkan}
+                        ${btnHapus}
+                    </div></td>
+                </tr>`;
+            }).join('');
+
+            document.getElementById('order-page-info').innerText = `Menampilkan ${startIdx + 1} - ${endIdx} dari ${totalOrders}`;
+            document.getElementById('btn-prev-order').disabled = currentOrderPage === 1;
+            document.getElementById('btn-next-order').disabled = currentOrderPage === totalPages;
+            lucide.createIcons();
+        }
+
+        function prevOrderPage() { if (currentOrderPage > 1) { currentOrderPage--; renderOrderTable(); } }
+        function nextOrderPage() { const totalPages = Math.ceil(filteredOrdersData.length / ordersPerPage); if (currentOrderPage < totalPages) { currentOrderPage++; renderOrderTable(); } }
+
+        async function deleteOrder(id) {
+            const isConfirmed = await customConfirm(`Apakah Anda yakin ingin menghapus pesanan ${id}? Data tidak akan ditampilkan lagi.`, 'Hapus Pesanan');
+            if (!isConfirmed) return;
+            showToast('Menghapus pesanan...', 'warning');
+            try {
+                const targetUrl = window.SCRIPT_URL || (typeof SCRIPT_URL !== 'undefined' ? SCRIPT_URL : null);
+                const res = await fetch(targetUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'soft_delete_order', id: id }) });
+                const data = await res.json();
+                if (data.status === 'success') {
+                    showToast('Pesanan dihapus.', 'success');
+                    forceSync(true); 
+                } else {
+                    showToast(data.message || 'Gagal menghapus.', 'error');
+                }
+            } catch (err) {
+                showToast('Koneksi terputus', 'error');
+            }
+        }
+
         function renderAdminUI(r) {
             cachedPages = r.pages || []; cachedProducts = r.products || []; cachedLms = r.lms || []; cachedCoupons = r.coupons || []; 
             populateLmsDropdown();
@@ -892,12 +1013,9 @@
             document.getElementById('stat-orders').innerText = (r.stats.orders || 0); 
             document.getElementById('stat-rev').innerText = 'Rp ' + Number(r.stats.rev || 0).toLocaleString('id-ID');
             
-            const listOrders = document.getElementById('list-orders');
-            if(r.orders.length === 0) {
-                 listOrders.innerHTML = `<tr><td colspan="5" style="text-align:center; padding: 2rem; color: var(--slate-400); font-style: italic;">Belum ada pesanan masuk.</td></tr>`;
-            } else {
-                listOrders.innerHTML = r.orders.map(o => `<tr><td class="td-mono">${o[0]}</td><td class="td-bold">${o[2]} <span class="td-sub">${o[1]}</span></td><td style="font-weight: 700; color: var(--slate-600); max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${o[5]}</td><td><span class="badge ${o[7]==='Lunas'?'active':'warning'}">${o[7]}</span></td><td>${o[7]==='Pending'?`<button onclick="setLunas('${o[0]}')" style="color: var(--brand-blue); font-weight: 900; text-transform: uppercase; font-size: 0.625rem; text-decoration: underline;">Aktifkan</button>`:'-'}</td></tr>`).join('');
-            }
+            allOrdersData = r.orders.filter(o => o[7] !== 'Deleted');
+            populateOrderProductFilter();
+            applyOrderFilters();
             
             document.getElementById('count-prod').innerText = cachedProducts.length; 
             document.getElementById('list-products').innerHTML = [...cachedProducts].reverse().map(p => {
@@ -1128,7 +1246,6 @@
 
         function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
         
-        // ========================== LMS & SERTIFIKAT ========================== //
         function openLmsModal() {
             document.getElementById('form-lms').reset(); 
             const container = document.getElementById('video-list-container'); container.innerHTML = ''; addVideoInput(); 
@@ -1223,7 +1340,6 @@
                 } else { showToast(r.message || 'Gagal menyimpan.', 'error'); }
             } catch(err) { showToast('Koneksi terputus.', 'error'); } finally { btn.innerHTML = originalText; btn.disabled = false; lucide.createIcons(); }
         };
-        // ========================== LMS & SERTIFIKAT END ========================== //
 
         function switchTab(t) { 
             document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active')); document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active')); 
